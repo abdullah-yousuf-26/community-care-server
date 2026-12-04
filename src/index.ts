@@ -1,0 +1,36 @@
+import express from "express";
+import { db } from "./db.ts";
+
+const app = express();
+const port = Number(process.env.PORT ?? 5000);
+
+app.get("/", (_request, response) => {
+  response.json({ message: "CommunityCare server is running." });
+});
+
+app.get("/api/health", async (_request, response) => {
+  try {
+    await db.command({ ping: 1 }, { timeoutMS: 5000 });
+
+    response.json({
+      status: "ok",
+      database: "connected",
+    });
+  } catch (error) {
+    console.error("MongoDB health check failed:", error);
+
+    response.status(503).json({
+      status: "unavailable",
+      database: "unreachable",
+    });
+  }
+});
+
+app.listen(port, (error?: Error) => {
+  if (error) {
+    console.error("Could not start the CommunityCare server:", error.message);
+    process.exit(1);
+  }
+
+  console.log(`CommunityCare server listening at http://localhost:${port}`);
+});
