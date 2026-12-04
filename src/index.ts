@@ -1,8 +1,13 @@
+import { toNodeHandler } from "better-auth/node";
 import express from "express";
+
+import { auth } from "./auth.ts";
 import { db } from "./db.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 5000);
+
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.get("/", (_request, response) => {
   response.json({ message: "CommunityCare server is running." });
