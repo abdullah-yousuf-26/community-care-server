@@ -14,6 +14,15 @@ function readRequiredEnv(name: string): string {
   return value;
 }
 
+function isWebUrl(value: unknown): boolean {
+  if (typeof value !== "string" || !URL.canParse(value.trim())) {
+    return false;
+  }
+
+  const url = new URL(value.trim());
+  return url.protocol === "http:" || url.protocol === "https:";
+}
+
 const baseURL = readRequiredEnv("BETTER_AUTH_URL");
 
 export const auth = betterAuth({
@@ -28,6 +37,7 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     minPasswordLength: 6,
+    autoSignIn: true,
   },
 
   socialProviders: {
@@ -43,7 +53,21 @@ export const auth = betterAuth({
         return;
       }
 
+      const name: unknown = context.body?.name;
+      const image: unknown = context.body?.image;
       const password: unknown = context.body?.password;
+
+      if (typeof name !== "string" || !name.trim()) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Enter your name.",
+        });
+      }
+
+      if (!isWebUrl(image)) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Enter a photo URL that starts with https:// or http://.",
+        });
+      }
 
       if (
         typeof password !== "string" ||
