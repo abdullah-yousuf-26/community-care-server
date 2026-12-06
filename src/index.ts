@@ -4,6 +4,7 @@ import { memberEventsRouter } from "./member-events.ts";
 import { auth } from "./auth.ts";
 import { db } from "./db.ts";
 import { requireJwt } from "./require-jwt.ts";
+import { publicEventsRouter } from "./public-events.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 5000);
@@ -48,7 +49,7 @@ app.use(
   memberEventsRouter,
 );
 
-
+app.use("/api/events", publicEventsRouter);
 
 app.listen(port, (error?: Error) => {
   if (error) {

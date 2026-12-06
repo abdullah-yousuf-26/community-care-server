@@ -13,7 +13,7 @@ const dhakaDateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
 });
 
-function todayInDhaka(): string {
+export function todayInDhaka(): string {
   const parts = Object.fromEntries(
     dhakaDateFormat.formatToParts(new Date()).map(({ type, value }) => [type, value]),
   );
