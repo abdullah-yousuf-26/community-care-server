@@ -1,7 +1,7 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-
+import { jwt } from "better-auth/plugins";
 import { db, mongoClient } from "./db.ts";
 
 function readRequiredEnv(name: string): string {
@@ -23,7 +23,8 @@ function isWebUrl(value: unknown): boolean {
   return url.protocol === "http:" || url.protocol === "https:";
 }
 
-const baseURL = readRequiredEnv("BETTER_AUTH_URL");
+export const baseURL = readRequiredEnv("BETTER_AUTH_URL");
+export const jwtAudience = "communitycare-api";
 
 export const auth = betterAuth({
   appName: "CommunityCare",
@@ -32,6 +33,24 @@ export const auth = betterAuth({
   trustedOrigins: [baseURL],
 
   database: mongodbAdapter(db, { client: mongoClient }),
+
+
+    plugins: [
+    jwt({
+      disableSettingJwtHeader: true,
+      jwks: {
+        keyPairConfig: { alg: "ES256" },
+      },
+      jwt: {
+        issuer: baseURL,
+        audience: jwtAudience,
+        expirationTime: "5m",
+        definePayload: ({ user }) => ({
+          email: user.email,
+        }),
+      },
+    }),
+  ],
 
   emailAndPassword: {
     enabled: true,

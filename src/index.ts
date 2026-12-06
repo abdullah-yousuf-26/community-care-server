@@ -3,11 +3,15 @@ import express from "express";
 
 import { auth } from "./auth.ts";
 import { db } from "./db.ts";
+import { requireJwt } from "./require-jwt.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 5000);
 
-app.all("/api/auth/*splat", toNodeHandler(auth));
+app.all("/api/auth/*splat", (_request, response, next) => {
+  response.set("Cache-Control", "no-store");
+  next();
+}, toNodeHandler(auth));
 
 app.get("/", (_request, response) => {
   response.json({ message: "CommunityCare server is running." });
@@ -29,6 +33,11 @@ app.get("/api/health", async (_request, response) => {
       database: "unreachable",
     });
   }
+});
+
+app.get("/api/member/me", requireJwt, (_request, response) => {
+  response.set("Cache-Control", "no-store");
+  response.json({ member: response.locals.member });
 });
 
 app.listen(port, (error?: Error) => {
