@@ -1,6 +1,6 @@
 import { toNodeHandler } from "better-auth/node";
 import express from "express";
-
+import { memberEventsRouter } from "./member-events.ts";
 import { auth } from "./auth.ts";
 import { db } from "./db.ts";
 import { requireJwt } from "./require-jwt.ts";
@@ -39,6 +39,16 @@ app.get("/api/member/me", requireJwt, (_request, response) => {
   response.set("Cache-Control", "no-store");
   response.json({ member: response.locals.member });
 });
+
+
+app.use(
+  "/api/member/events",
+  requireJwt,
+  express.json({ limit: "32kb" }),
+  memberEventsRouter,
+);
+
+
 
 app.listen(port, (error?: Error) => {
   if (error) {
